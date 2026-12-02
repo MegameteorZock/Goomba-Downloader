@@ -157,38 +157,124 @@ public class MegaKinoService : StreamingSiteService
 
     // ── Fetching with token cookie ───────────────────────────────────
 
+    private const int MaxTokenAttempts = 3;
+
+    /// <summary>
+    /// Cookies handed out by the token endpoint ("name=value; name2=value2"). Kept
+    /// here and sent by hand, because .NET's CookieContainer silently drops cookies
+    /// whose format it does not accept, which left every request on the interstitial.
+    /// </summary>
+    private string? _tokenCookies;
+
     /// <summary>
     /// Fetches a MegaKino page, priming the anti-bot token cookie first and
-    /// retrying once when the token interstitial is served.
+    /// retrying while the token interstitial is served.
     /// </summary>
+    /// <exception cref="InvalidOperationException">The site kept serving the token page.</exception>
     private async Task<string> FetchMegaKinoAsync(string path, CancellationToken cancellationToken)
     {
         var domain = await GetDomainAsync(cancellationToken).ConfigureAwait(false);
         var baseUrl = $"https://{domain}";
+        var url = $"{baseUrl}{path}";
 
-        await EnsureTokenAsync(baseUrl, cancellationToken).ConfigureAwait(false);
-
-        var page = await FetchPageAsync($"{baseUrl}{path}", cancellationToken).ConfigureAwait(false);
-        if (page.Contains("yg=token", StringComparison.Ordinal) || page.Contains("location.replace", StringComparison.Ordinal))
+        var page = string.Empty;
+        for (var attempt = 1; attempt <= MaxTokenAttempts; attempt++)
         {
-            Logger.LogDebug("MegaKino token interstitial on {Path}; retrying", path);
-            await EnsureTokenAsync(baseUrl, cancellationToken).ConfigureAwait(false);
-            page = await FetchPageAsync($"{baseUrl}{path}", cancellationToken).ConfigureAwait(false);
+            if (attempt > 1 || string.IsNullOrEmpty(_tokenCookies))
+            {
+                await EnsureTokenAsync(baseUrl, url, cancellationToken).ConfigureAwait(false);
+            }
+
+            page = await GetWithTokenAsync(url, cancellationToken).ConfigureAwait(false);
+            if (!IsTokenInterstitial(page))
+            {
+                return page;
+            }
+
+            Logger.LogDebug("MegaKino token interstitial on {Path} (attempt {Attempt})", path, attempt);
+            await Task.Delay(TimeSpan.FromMilliseconds(500 * attempt), cancellationToken).ConfigureAwait(false);
         }
 
-        return page;
+        Logger.LogWarning(
+            "MegaKino still serves the token page for {Path} after {Attempts} attempts (cookies: {Cookies}). Page start: {Start}",
+            path,
+            MaxTokenAttempts,
+            string.IsNullOrEmpty(_tokenCookies) ? "none" : string.Join(", ", _tokenCookies.Split("; ").Select(c => c.Split('=')[0])),
+            page.Length > 200 ? page[..200] : page);
+        throw new InvalidOperationException("MegaKino hat die Seite nicht freigegeben (Token-Zwischenseite). Bitte später erneut versuchen.");
     }
 
     /// <summary>
-    /// Requests the one-time token so the cookie jar holds the session cookie.
+    /// The interstitial is a tiny page whose script fetches /index.php?yg=token and reloads.
     /// </summary>
-    private async Task EnsureTokenAsync(string baseUrl, CancellationToken cancellationToken)
+    private static bool IsTokenInterstitial(string html)
+    {
+        return html.Length < 4000 && html.Contains("yg=token", StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// GETs a page and sends the stored token cookies along.
+    /// </summary>
+    private async Task<string> GetWithTokenAsync(string url, CancellationToken cancellationToken)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Get, url);
+        if (!string.IsNullOrEmpty(_tokenCookies))
+        {
+            request.Headers.TryAddWithoutValidation("Cookie", _tokenCookies);
+        }
+
+        using var response = await HttpClient.SendAsync(request, cancellationToken).ConfigureAwait(false);
+        response.EnsureSuccessStatusCode();
+        return await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Requests the token the way the interstitial's script does and keeps the
+    /// cookies it sets.
+    /// </summary>
+    private async Task EnsureTokenAsync(string baseUrl, string referer, CancellationToken cancellationToken)
     {
         try
         {
-            await HttpClient.GetAsync($"{baseUrl}/index.php?yg=token", cancellationToken).ConfigureAwait(false);
+            using var request = new HttpRequestMessage(HttpMethod.Get, $"{baseUrl}/index.php?yg=token");
+            request.Headers.TryAddWithoutValidation("Referer", referer);
+            request.Headers.TryAddWithoutValidation("Accept", "*/*");
+            if (!string.IsNullOrEmpty(_tokenCookies))
+            {
+                request.Headers.TryAddWithoutValidation("Cookie", _tokenCookies);
+            }
+
+            using var response = await HttpClient.SendAsync(request, cancellationToken).ConfigureAwait(false);
+            if (!response.Headers.TryGetValues("Set-Cookie", out var setCookies))
+            {
+                Logger.LogDebug("MegaKino token answered {Status} without cookies", (int)response.StatusCode);
+                return;
+            }
+
+            // Merge with what we already hold, newest value per cookie name wins.
+            var jar = new Dictionary<string, string>(StringComparer.Ordinal);
+            foreach (var pair in (_tokenCookies ?? string.Empty).Split("; ", StringSplitOptions.RemoveEmptyEntries))
+            {
+                var eq = pair.IndexOf('=', StringComparison.Ordinal);
+                if (eq > 0)
+                {
+                    jar[pair[..eq]] = pair[(eq + 1)..];
+                }
+            }
+
+            foreach (var header in setCookies)
+            {
+                var first = header.Split(';', 2)[0].Trim();
+                var eq = first.IndexOf('=', StringComparison.Ordinal);
+                if (eq > 0)
+                {
+                    jar[first[..eq]] = first[(eq + 1)..];
+                }
+            }
+
+            _tokenCookies = string.Join("; ", jar.Select(kv => $"{kv.Key}={kv.Value}"));
         }
-        catch (Exception ex)
+        catch (Exception ex) when (ex is HttpRequestException || (ex is TaskCanceledException && !cancellationToken.IsCancellationRequested))
         {
             Logger.LogDebug(ex, "MegaKino token request failed (continuing)");
         }

@@ -6,10 +6,10 @@
     <Nullable>enable</Nullable>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <RootNamespace>Jellyfin.Plugin.AniWorld</RootNamespace>
-    <AssemblyVersion>1.7.3.0</AssemblyVersion>
-    <FileVersion>1.7.3.0</FileVersion>
-    <Version>1.7.3.0</Version>
-    <InformationalVersion>1.7.3.0</InformationalVersion>
+    <AssemblyVersion>1.7.4.0</AssemblyVersion>
+    <FileVersion>1.7.4.0</FileVersion>
+    <Version>1.7.4.0</Version>
+    <InformationalVersion>1.7.4.0</InformationalVersion>
     <Authors>MegameteorZock, SiroxCW</Authors>
     <Company>MegameteorZock</Company>
     <Product>Goomba-Downloader</Product>
