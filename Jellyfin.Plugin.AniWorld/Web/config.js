@@ -1,5 +1,5 @@
 export default function (view, params) {
-    var pluginId = 'e93d1d02-df60-4545-ae3c-7bb87dff024c';
+    var pluginId = 'c8f01b33-daaf-4f43-ac7d-388bab646f29';
 
     // Load the bundled Font Awesome stylesheet (the web client does not ship it),
     // same as the main page. Idempotent: the element is removed on viewhide, so

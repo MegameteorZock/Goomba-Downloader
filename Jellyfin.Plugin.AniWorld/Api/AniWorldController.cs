@@ -20,7 +20,7 @@ using Microsoft.Extensions.Logging;
 namespace Jellyfin.Plugin.AniWorld.Api;
 
 /// <summary>
-/// REST API controller for AniWorld Downloader plugin.
+/// REST API controller for Goomba-Downloader plugin.
 /// </summary>
 [ApiController]
 [Route("AniWorld")]

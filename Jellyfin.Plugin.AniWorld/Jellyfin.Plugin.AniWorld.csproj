@@ -10,9 +10,9 @@
     <FileVersion>1.7.1.0</FileVersion>
     <Version>1.7.1.0</Version>
     <InformationalVersion>1.7.1.0</InformationalVersion>
-    <Authors>SiroxCW</Authors>
-    <Company>SiroxCW</Company>
-    <Product>AniWorld Downloader</Product>
+    <Authors>MegameteorZock, SiroxCW</Authors>
+    <Company>MegameteorZock</Company>
+    <Product>Goomba-Downloader</Product>
     <Description>Search and download anime from aniworld.to directly within Jellyfin.</Description>
   </PropertyGroup>
 

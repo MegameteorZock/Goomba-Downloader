@@ -1,4 +1,20 @@
-# Jellyfin AniWorld Downloader
+# Goomba-Downloader
+
+Jellyfin-Plugin zum Suchen und Herunterladen von Anime und Serien von aniworld.to, s.to und weiteren Seiten, direkt in der Jellyfin-Oberfläche.
+
+Fork von [SiroxCW/Jellyfin-AniWorld-Downloader](https://github.com/SiroxCW/Jellyfin-AniWorld-Downloader) (GPLv3), Stand v1.7.1.0 mit dem AniWorld/S.to-Fix vom 02.12.2026.
+
+## Installation
+
+1. In Jellyfin: **Dashboard > Plugins > Repositories > +**
+2. URL: `https://raw.githubusercontent.com/MegameteorZock/Goomba-Downloader/main/manifest.json`
+3. Unter **Katalog** „Goomba-Downloader“ installieren und Jellyfin neu starten.
+
+Das originale „AniWorld Downloader“-Plugin vorher deinstallieren, beide nutzen dieselben API-Pfade.
+
+---
+
+# Original-README
 
 ![Jellyfin AniWorld Downloader banner](screenshots/jellyfin-aniworld-banner.png)
 
@@ -40,7 +56,7 @@ This plugin is a lightweight downloader built into Jellyfin for convenience. If 
 1. In Jellyfin, go to **Dashboard > Plugins > Repositories**
 2. Add a new repository with this URL:
    ```
-   https://raw.githubusercontent.com/SiroxCW/Jellyfin-AniWorld-Downloader/main/manifest.json
+   https://raw.githubusercontent.com/MegameteorZock/Goomba-Downloader/main/manifest.json
    ```
 4. Go to **Catalog**, find **AniWorld Downloader**, and click **Install**
 5. Restart Jellyfin

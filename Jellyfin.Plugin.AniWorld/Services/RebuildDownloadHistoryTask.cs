@@ -63,7 +63,7 @@ public class RebuildDownloadHistoryTask : IScheduledTask
         "Must be triggered manually.";
 
     /// <inheritdoc />
-    public string Category => "AniWorld Downloader";
+    public string Category => "Goomba-Downloader";
 
     /// <summary>
     /// Initializes a new instance of the <see cref="RebuildDownloadHistoryTask"/> class.

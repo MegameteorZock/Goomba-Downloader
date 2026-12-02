@@ -7,7 +7,7 @@ namespace Jellyfin.Plugin.AniWorld.Helpers;
 /// </summary>
 public static class TransformationPatches
 {
-    private const string PluginName = "AniWorld Downloader";
+    private const string PluginName = "Goomba-Downloader";
 
     /// <summary>
     /// Patches index.html to inject the AniWorld sidebar script.

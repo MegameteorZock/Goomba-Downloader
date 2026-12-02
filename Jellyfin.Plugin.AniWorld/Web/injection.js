@@ -42,7 +42,7 @@
         entry.href = '#';
         entry.setAttribute('data-itemid', 'aniworld');
         entry.innerHTML = '<span class="material-icons navMenuOptionIcon download" aria-hidden="true"></span>' +
-            '<span class="navMenuOptionText">AniWorld Downloader</span>';
+            '<span class="navMenuOptionText">Goomba-Downloader</span>';
 
         entry.addEventListener('click', function (e) {
             e.preventDefault();
@@ -80,7 +80,7 @@
         header.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:0.5em;padding:0.5em 0.8em;padding-top:calc(0.5em + env(safe-area-inset-top));padding-left:calc(0.8em + env(safe-area-inset-left));padding-right:calc(0.8em + env(safe-area-inset-right));background:#101010;border-bottom:1px solid rgba(255,255,255,0.08);flex-shrink:0;';
 
         var title = document.createElement('span');
-        title.textContent = 'AniWorld Downloader';
+        title.textContent = 'Goomba-Downloader';
         title.style.cssText = 'font-size:1.1em;font-weight:600;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;';
 
         var closeBtn = document.createElement('button');
@@ -159,7 +159,7 @@
             });
         }).catch(function (err) {
             content.innerHTML = '<div style="padding:2em;text-align:center;opacity:0.6;">' +
-                'Failed to load AniWorld Downloader. Please check your permissions.</div>';
+                'Failed to load Goomba-Downloader. Please check your permissions.</div>';
             console.error('AniWorld: Failed to load page:', err);
         });
     }

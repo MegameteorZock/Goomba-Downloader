@@ -17,7 +17,7 @@ using Newtonsoft.Json.Linq;
 namespace Jellyfin.Plugin.AniWorld;
 
 /// <summary>
-/// AniWorld Downloader plugin for Jellyfin.
+/// Goomba-Downloader plugin for Jellyfin.
 /// Downloads anime from aniworld.to and series from s.to directly within Jellyfin's UI.
 /// </summary>
 public class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages
@@ -25,9 +25,9 @@ public class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages
     /// <summary>
     /// The plugin GUID.
     /// </summary>
-    public const string PluginGuid = "e93d1d02-df60-4545-ae3c-7bb87dff024c";
+    public const string PluginGuid = "c8f01b33-daaf-4f43-ac7d-388bab646f29";
 
-    private const string PluginDisplayName = "AniWorld Downloader";
+    private const string PluginDisplayName = "Goomba-Downloader";
 
     private const int FileTransformationMaxRetries = 30;
     private const int FileTransformationRetryDelayMs = 1000;
@@ -202,7 +202,7 @@ public class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages
                 EnableInMainMenu = true,
                 MenuSection = "server",
                 MenuIcon = "download",
-                DisplayName = "AniWorld Downloader",
+                DisplayName = "Goomba-Downloader",
             },
             new PluginPageInfo
             {
@@ -215,7 +215,7 @@ public class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages
                 EmbeddedResourcePath = $"{GetType().Namespace}.Web.config.html",
                 MenuSection = "server",
                 MenuIcon = "download",
-                DisplayName = "AniWorld Downloader",
+                DisplayName = "Goomba-Downloader",
             },
             new PluginPageInfo
             {

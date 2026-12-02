@@ -5,7 +5,7 @@ using MediaBrowser.Model.Plugins;
 namespace Jellyfin.Plugin.AniWorld.Configuration;
 
 /// <summary>
-/// Plugin configuration for AniWorld Downloader.
+/// Plugin configuration for Goomba-Downloader.
 /// </summary>
 public class PluginConfiguration : BasePluginConfiguration
 {
