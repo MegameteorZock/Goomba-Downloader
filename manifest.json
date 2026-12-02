@@ -8,6 +8,14 @@
     "category": "General",
     "versions": [
       {
+        "version": "1.7.5.0",
+        "changelog": "v1.7.5.0\n- Fix: Downloads von MegaKino, FilmPalast und Moflix liefen \u00fcber den AniWorld-Dienst und scheiterten mit \u201eUnknown\u201c / \u201eProvider VOE not available\u201c. Der Download-Dienst nutzt jetzt den richtigen Dienst pro Quelle",
+        "targetAbi": "10.11.0.0",
+        "sourceUrl": "https://github.com/MegameteorZock/Goomba-Downloader/releases/download/v1.7.5.0/goomba-downloader-v1.7.5.0.zip",
+        "checksum": "2c808ff1cc4417b5d58b2811d46c16ea",
+        "timestamp": "2026-12-02T23:49:38Z"
+      },
+      {
         "version": "1.7.4.0",
         "changelog": "v1.7.4.0\n- Fix: MegaKino-Downloads blieben auf der Token-Zwischenseite h\u00e4ngen (Titel \u201eUnknown\u201c, \u201eProvider VOE not available\u201c). Das Token-Cookie wird jetzt selbst mitgeschickt, bis zu 3 Versuche, und bei Misserfolg gibt es eine klare Fehlermeldung im Log",
         "targetAbi": "10.11.0.0",
