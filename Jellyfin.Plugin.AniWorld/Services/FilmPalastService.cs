@@ -22,7 +22,7 @@ public class FilmPalastService : StreamingSiteService
     /// and a poster image.
     /// </summary>
     private static readonly Regex CardPattern = new(
-        @"<a\b[^>]*href=([""])(?:https?:)?//(?:www\.)?filmpalast\.(?:to|de)/stream/(?<slug>[^/?#]+)\1[^>]*title=([""])(?<title>[^""]*)\2[^>]*>(?<card>.*?)</a>",
+        @"<a\b[^>]*href=([""])(?:https?:)?//(?:www\.)?filmpalast\.(?:to|de)/stream/(?<slug>[^/?#""']+)\1[^>]*title=([""])(?<title>[^""]*)\2[^>]*>(?<card>.*?)</a>",
         RegexOptions.Singleline | RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
     private static readonly Regex CardImagePattern = new(
