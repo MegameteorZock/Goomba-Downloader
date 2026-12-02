@@ -6,6 +6,15 @@
     "description": "Search, browse, and download anime from aniworld.to directly within Jellyfin. Supports VOE, Filemoon, Vidoza, and Vidmoly providers with German Dub, English Sub, and German Sub options.",
     "owner": "MegameteorZock",
     "category": "General",
-    "versions": []
+    "versions": [
+      {
+        "version": "1.7.2.0",
+        "changelog": "v1.7.2.0\n- Goomba-Downloader: Fork von SiroxCW/Jellyfin-AniWorld-Downloader v1.7.1.0\n- Fix: FilmPalast-Suche nutzt /search/title/ (die alte Adresse /?s= zeigt nur noch die Startseite)\n- Fix: SerienStream-Suche liest die volle Suchseite (bis 96 Treffer) statt der Vorschlagsliste mit ca. 10 Treffern",
+        "targetAbi": "10.11.0.0",
+        "sourceUrl": "https://github.com/MegameteorZock/Goomba-Downloader/releases/download/v1.7.2.0/goomba-downloader-v1.7.2.0.zip",
+        "checksum": "db06f519d9f3f0948ff6ab442b368a0d",
+        "timestamp": "2026-12-02T23:29:13Z"
+      }
+    ]
   }
 ]
