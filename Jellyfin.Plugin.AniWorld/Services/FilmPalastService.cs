@@ -107,11 +107,12 @@ public class FilmPalastService : StreamingSiteService
     // ── Search ───────────────────────────────────────────────────────
 
     /// <summary>
-    /// Searches filmpalast.to via GET /?s=keyword and parses the result cards.
+    /// Searches filmpalast.to via GET /search/title/{keyword} and parses the result cards.
     /// </summary>
     public override async Task<List<SearchResult>> SearchAsync(string keyword, CancellationToken cancellationToken = default)
     {
-        var url = $"{SearchUrl}?s={Uri.EscapeDataString(keyword)}";
+        // /?s= now just returns the front page; the real search lives at /search/title/{keyword}.
+        var url = $"{BaseUrl}/search/title/{Uri.EscapeDataString(keyword)}";
         Logger.LogDebug("filmpalast search: {Url}", url);
 
         var html = await FetchPageAsync(url, cancellationToken).ConfigureAwait(false);

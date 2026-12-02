@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net.Http;
@@ -27,6 +28,18 @@ public class StoService : StreamingSiteService
     private static readonly Regex StoEpisodeListPattern = new(
         @"href=""(?:https?://(?:serienstream|s)\.to)?(/serie/[^""]+/staffel-\d+/episode-\d+)""",
         RegexOptions.Compiled);
+
+    // ── Full search page: /suche?term=… (48 results per page) ─────────
+    // <a href="/serie/{slug}" class="d-block show-cover"> … <img … alt="Title">
+    private static readonly Regex StoSearchCardPattern = new(
+        @"<a\s+href=""(?<path>/serie/[^""/]+)/?""\s+class=""[^""]*show-cover[^""]*""[^>]*>(?<inner>.*?)</a>",
+        RegexOptions.Singleline | RegexOptions.Compiled);
+
+    private static readonly Regex StoSearchAltPattern = new(
+        @"<img[^>]*\balt=""(?<title>[^""]*)""",
+        RegexOptions.Compiled);
+
+    private const int StoSearchPages = 2;
 
     private static readonly Regex StoSearchFilterPattern = new(
         @"^/serie/[a-zA-Z0-9\-]+/?$",
@@ -105,6 +118,64 @@ public class StoService : StreamingSiteService
 
     /// <inheritdoc />
     protected override Regex SearchFilterPattern => StoSearchFilterPattern;
+
+    /// <summary>
+    /// Searches s.to through its full search page instead of the suggest API, which stops
+    /// after about ten titles. Falls back to the suggest API when the page yields nothing.
+    /// </summary>
+    public override async Task<List<SearchResult>> SearchAsync(string keyword, CancellationToken cancellationToken = default)
+    {
+        var results = new List<SearchResult>();
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+        try
+        {
+            for (var page = 1; page <= StoSearchPages; page++)
+            {
+                var url = $"{BaseUrl}/suche?term={Uri.EscapeDataString(keyword)}" + (page > 1 ? $"&page={page}" : string.Empty);
+                var html = await FetchPageAsync(url, cancellationToken).ConfigureAwait(false);
+                var before = results.Count;
+
+                foreach (Match card in StoSearchCardPattern.Matches(html))
+                {
+                    var link = card.Groups["path"].Value;
+                    if (!StoSearchFilterPattern.IsMatch(link) || !seen.Add(link))
+                    {
+                        continue;
+                    }
+
+                    var alt = StoSearchAltPattern.Match(card.Groups["inner"].Value);
+                    var title = alt.Success ? DecodeHtml(alt.Groups["title"].Value.Trim()) : string.Empty;
+                    if (string.IsNullOrWhiteSpace(title))
+                    {
+                        continue;
+                    }
+
+                    results.Add(new SearchResult
+                    {
+                        Title = title,
+                        Url = $"{BaseUrl}{link}",
+                        Description = string.Empty,
+                        Source = SourceName,
+                    });
+                }
+
+                // Stop when a page adds nothing new or there is no next page.
+                if (results.Count == before || !html.Contains($"page={page + 1}", StringComparison.Ordinal))
+                {
+                    break;
+                }
+            }
+        }
+        catch (HttpRequestException ex)
+        {
+            Logger.LogDebug(ex, "s.to search page failed for {Keyword}; using the suggest API", keyword);
+        }
+
+        return results.Count > 0
+            ? results
+            : await base.SearchAsync(keyword, cancellationToken).ConfigureAwait(false);
+    }
 
     /// <inheritdoc />
     public override async Task<SeriesInfo> GetSeriesInfoAsync(string seriesUrl, CancellationToken cancellationToken = default)
