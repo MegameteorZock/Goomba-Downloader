@@ -31,6 +31,9 @@ public class DownloadService
     private readonly AniWorldService _aniWorldService;
     private readonly StoService _stoService;
     private readonly FilmoService _filmoService;
+    private readonly FilmPalastService _filmPalastService;
+    private readonly MegaKinoService _megaKinoService;
+    private readonly MoflixService _moflixService;
     private readonly DownloadHistoryService _historyService;
     private readonly IEnumerable<IStreamExtractor> _extractors;
     private readonly IMediaEncoder _mediaEncoder;
@@ -53,6 +56,9 @@ public class DownloadService
         AniWorldService aniWorldService,
         StoService stoService,
         FilmoService filmoService,
+        FilmPalastService filmPalastService,
+        MegaKinoService megaKinoService,
+        MoflixService moflixService,
         DownloadHistoryService historyService,
         IEnumerable<IStreamExtractor> extractors,
         IMediaEncoder mediaEncoder,
@@ -62,6 +68,9 @@ public class DownloadService
         _aniWorldService = aniWorldService;
         _stoService = stoService;
         _filmoService = filmoService;
+        _filmPalastService = filmPalastService;
+        _megaKinoService = megaKinoService;
+        _moflixService = moflixService;
         _historyService = historyService;
         _extractors = extractors;
         _mediaEncoder = mediaEncoder;
@@ -133,6 +142,23 @@ public class DownloadService
         if (string.Equals(source, "filmo", StringComparison.OrdinalIgnoreCase))
         {
             return _filmoService;
+        }
+
+        // These sources used to fall through to the aniworld service, which cannot read
+        // their pages: downloads ended with "Unknown" and "Provider ... not available".
+        if (string.Equals(source, "filmpalast", StringComparison.OrdinalIgnoreCase))
+        {
+            return _filmPalastService;
+        }
+
+        if (string.Equals(source, "megakino", StringComparison.OrdinalIgnoreCase))
+        {
+            return _megaKinoService;
+        }
+
+        if (string.Equals(source, "moflix", StringComparison.OrdinalIgnoreCase))
+        {
+            return _moflixService;
         }
 
         return _aniWorldService;
