@@ -211,7 +211,7 @@ public class DownloadHistoryService : IDisposable
                 var sanitizedTitle = PathHelper.SanitizeFileName(seriesTitle);
                 using var cmd = _db.CreateCommand();
                 cmd.CommandText = @"
-                    SELECT COUNT(1) FROM download_history
+                    SELECT output_path FROM download_history
                     WHERE series_title = @title AND season = @season AND episode = @ep
                       AND language = @lang AND status = 'Completed'
                 ";
@@ -220,8 +220,19 @@ public class DownloadHistoryService : IDisposable
                 cmd.Parameters.AddWithValue("@ep", episode);
                 cmd.Parameters.AddWithValue("@lang", language);
 
-                var result = cmd.ExecuteScalar();
-                return result is long count && count > 0;
+                // Only a file that still exists counts: a download the user deleted from the
+                // library may be fetched again without ticking "Force".
+                using var reader = cmd.ExecuteReader();
+                while (reader.Read())
+                {
+                    var path = reader.IsDBNull(0) ? string.Empty : reader.GetString(0);
+                    if (string.IsNullOrEmpty(path) || System.IO.File.Exists(path))
+                    {
+                        return true;
+                    }
+                }
+
+                return false;
             }
             catch (Exception ex)
             {
