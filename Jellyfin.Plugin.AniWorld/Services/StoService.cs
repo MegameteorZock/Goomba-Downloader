@@ -125,6 +125,29 @@ public class StoService : StreamingSiteService
     /// </summary>
     public override async Task<List<SearchResult>> SearchAsync(string keyword, CancellationToken cancellationToken = default)
     {
+        // s.to matches whole words, so a typo in the last word ("weihnachtsmann cokg") finds
+        // nothing. Retry with trailing words dropped until something turns up.
+        var words = keyword.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        for (var count = words.Length; count >= 1; count--)
+        {
+            var term = string.Join(' ', words.Take(count));
+            if (count < words.Length && term.Length < 3)
+            {
+                break;
+            }
+
+            var found = await SearchTermAsync(term, cancellationToken).ConfigureAwait(false);
+            if (found.Count > 0 || count == 1)
+            {
+                return found;
+            }
+        }
+
+        return new List<SearchResult>();
+    }
+
+    private async Task<List<SearchResult>> SearchTermAsync(string keyword, CancellationToken cancellationToken)
+    {
         var results = new List<SearchResult>();
         var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
