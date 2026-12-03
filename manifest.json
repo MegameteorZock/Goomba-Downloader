@@ -8,6 +8,14 @@
     "category": "General",
     "versions": [
       {
+        "version": "1.7.7.0",
+        "changelog": "v1.7.7.0\n- SerienStream-Suche: Findet ein Suchbegriff nichts, wird automatisch mit weniger W\u00f6rtern weitergesucht (z. B. \u201eweihnachtsmann cokg\u201c findet \u201eWeihnachtsmann & Co. KG\u201c)",
+        "targetAbi": "10.11.0.0",
+        "sourceUrl": "https://github.com/MegameteorZock/Goomba-Downloader/releases/download/v1.7.7.0/goomba-downloader-v1.7.7.0.zip",
+        "checksum": "1d5b255216ec56a79c7b4f5f3fb3d52a",
+        "timestamp": "2026-12-03T00:38:36Z"
+      },
+      {
         "version": "1.7.6.0",
         "changelog": "v1.7.6.0\n- Fix: Gel\u00f6schte Filme und Folgen lassen sich wieder herunterladen. Die Doppelt-Pr\u00fcfung z\u00e4hlt nur noch Downloads, deren Datei noch existiert",
         "targetAbi": "10.11.0.0",
